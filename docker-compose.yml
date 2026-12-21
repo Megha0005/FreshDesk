@@ -1,0 +1,174 @@
+
+x-jwt: &jwt
+  Jwt__Key: "freshdesk-demo-secret-key-change-me-32+"
+  Jwt__Issuer: "FreshDesk.Auth"
+  Jwt__Audience: "FreshDesk"
+
+
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "FreshDesk#2026"
+
+    volumes:
+      - sqldata:/var/opt/mssql
+
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      retries: 10
+      start_period: 20s
+
+  auth-api:
+    build: ./Auth.Api
+
+    environment:
+      <<: *jwt
+
+      ConnectionStrings__AuthDb: "Server=sqlserver;Database=FreshDeskAuthDb;User Id=sa;Password=FreshDesk#2026;TrustServerCertificate=True"
+
+      ContactsApi__BaseUrl: "http://contacts-api:8080/"
+
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  contacts-api:
+    build: ./Contacts.Api
+
+    environment:
+      <<: *jwt
+
+      ConnectionStrings__ContactsDb: "Server=sqlserver;Database=FreshDeskContactsDb;User Id=sa;Password=FreshDesk#2026;TrustServerCertificate=True"
+
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  tickets-api:
+    build: ./Tickets.Api
+
+    environment:
+      <<: *jwt
+
+      ConnectionStrings__TicketsDb: "Server=sqlserver;Database=FreshDeskTicketsDb;User Id=sa;Password=FreshDesk#2026;TrustServerCertificate=True"
+
+      ContactsApi__BaseUrl: "http://contacts-api:8080/"
+
+      NotificationsApi__BaseUrl: "http://notifications-api:8080/"
+
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+      contacts-api:
+        condition: service_started
+
+      notifications-api:
+        condition: service_started
+
+  notifications-api:
+    build: ./Notifications.Api
+
+    environment:
+      <<: *jwt
+
+      ConnectionStrings__NotificationsDb: "Server=sqlserver;Database=FreshDeskNotificationsDb;User Id=sa;Password=FreshDesk#2026;TrustServerCertificate=True"
+
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  attachments-api:
+    build: ./Attachments.Api
+
+    environment:
+      <<: *jwt
+
+      ConnectionStrings__AttachmentsDb: "Server=sqlserver;Database=FreshDeskAttachmentsDb;User Id=sa;Password=FreshDesk#2026;TrustServerCertificate=True"
+
+      TicketsApi__BaseUrl: "http://tickets-api:8080/"
+
+      Storage__Path: "/data/uploads"
+
+    volumes:
+      - uploads:/data/uploads
+
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+      tickets-api:
+        condition: service_started
+
+  knowledge-api:
+    build: ./Knowledge.Api
+
+    environment:
+      <<: *jwt
+
+      ConnectionStrings__KnowledgeDb: "Server=sqlserver;Database=FreshDeskKnowledgeDb;User Id=sa;Password=FreshDesk#2026;TrustServerCertificate=True"
+
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  reports-api:
+    build: ./Reports.Api
+
+    environment:
+      <<: *jwt
+
+      TicketsApi__BaseUrl: "http://tickets-api:8080/"
+
+    depends_on:
+      - tickets-api
+
+  gateway:
+    build: ./Gateway
+
+    ports:
+      - "5080:8080"
+
+    environment:
+      <<: *jwt
+
+      ReverseProxy__Clusters__auth__Destinations__d1__Address: "http://auth-api:8080/"
+
+      ReverseProxy__Clusters__contacts__Destinations__d1__Address: "http://contacts-api:8080/"
+
+      ReverseProxy__Clusters__tickets__Destinations__d1__Address: "http://tickets-api:8080/"
+
+      ReverseProxy__Clusters__notifications__Destinations__d1__Address: "http://notifications-api:8080/"
+
+      ReverseProxy__Clusters__attachments__Destinations__d1__Address: "http://attachments-api:8080/"
+
+      ReverseProxy__Clusters__reports__Destinations__d1__Address: "http://reports-api:8080/"
+
+      ReverseProxy__Clusters__knowledge__Destinations__d1__Address: "http://knowledge-api:8080/"
+
+    depends_on:
+      - auth-api
+      - contacts-api
+      - tickets-api
+      - notifications-api
+      - attachments-api
+      - reports-api
+      - knowledge-api
+
+  ui:
+    build: ./freshdesk-ui
+
+    ports:
+      - "4200:80"
+
+    depends_on:
+      - gateway
+
+volumes:
+  sqldata:
+  uploads:

@@ -1,0 +1,17 @@
+<!--
+FILE: freshdesk-ui.esproj
+WHAT: Lets Visual Studio show and run the Angular app (JavaScript/TypeScript project).
+WHY:  Backend and frontend in ONE Solution Explorer; F5 can start all the parts together.
+HOW:  On start, Visual Studio runs "npm start" (= ng serve on http://localhost:4200).
+NOTE: The Angular app itself does not need this file: "npm start" in a terminal still works.
+-->
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.7784132">
+  <PropertyGroup>
+    <!-- The command Visual Studio runs when you start this project -->
+    <StartupCommand>npm start</StartupCommand>
+    <!-- Building the solution does nothing for this project: you run "npm install" once yourself,
+         and the Angular production build is done by Docker and CI. -->
+    <ShouldRunNpmInstall>false</ShouldRunNpmInstall>
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+  </PropertyGroup>
+</Project>

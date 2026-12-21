@@ -1,0 +1,14 @@
+<Solution>
+  <Project Path="Attachments.Api/Attachments.Api.csproj" Id="576ee064-8dee-42c3-b966-4152fb61b8f0" />
+  <Project Path="Auth.Api/Auth.Api.csproj" />
+  <Project Path="Contacts.Api/Contacts.Api.csproj" />
+  <Project Path="freshdesk-ui/freshdesk-ui.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="Gateway/Gateway.csproj" Id="f84bc5cd-c643-48d8-8792-d3141554cb0a" />
+  <Project Path="Knowledge.Api/Knowledge.Api.csproj" Id="9f4cec00-5d11-48e7-8de5-5500652343c0" />
+  <Project Path="Notifications.Api/Notifications.Api.csproj" />
+  <Project Path="Reports.Api/Reports.Api.csproj" Id="e37b02f7-9995-43c4-9b56-013cfcee544d" />
+  <Project Path="Tickets.Api/Tickets.Api.csproj" />
+</Solution>

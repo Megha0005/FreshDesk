@@ -1,0 +1,18 @@
+
+# Uploaded files
+Attachments.Api/Uploads/
+
+# .NET build output
+bin/
+obj/
+
+# Visual Studio files
+.vs/
+*.user
+
+# Angular dependencies
+node_modules/
+
+# Angular build output
+dist/
+.angular/

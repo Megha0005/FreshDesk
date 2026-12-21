@@ -1,0 +1,41 @@
+<!-- app.html — the top menu (changes by role), then the space where the current page appears. -->
+<nav>
+  <a routerLink="/" class="brand">FreshDesk</a>
+
+  <!-- Customer menu -->
+  @if (api.role() === 'Customer') {
+  <a routerLink="/my-tickets" routerLinkActive="active">My tickets</a>
+  }
+
+  <!-- Agent menu (Admins see it too) -->
+  @if (api.isStaff()) {
+  <a routerLink="/agent/tickets" routerLinkActive="active">Tickets</a>
+  <a routerLink="/agent/contacts" routerLinkActive="active">Contacts</a>
+  <a routerLink="/agent/reports" routerLinkActive="active">Reports</a>
+  }
+
+  <!-- Everyone logged in -->
+  @if (api.user()) {
+  <a routerLink="/help" routerLinkActive="active">Help Center</a>
+  <a routerLink="/notifications" routerLinkActive="active">Notifications</a>
+  }
+
+  <!-- Admin only -->
+  @if (api.role() === 'Admin') {
+  <a routerLink="/admin/users" routerLinkActive="active">Users</a>
+  }
+
+  <span class="right">
+    @if (api.user(); as u) {
+    {{ u.name }} <span class="role">{{ u.role }}</span>
+    <button class="light" (click)="logout()">Logout</button>
+    } @else {
+    <a routerLink="/login">Login</a>
+    <a routerLink="/signup" class="button">Sign up</a>
+    }
+  </span>
+</nav>
+
+<main>
+  <router-outlet />                                      <!-- the current page appears here -->
+</main>
